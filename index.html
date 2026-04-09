@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>কলা আর্নিং বট</title>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Monetag SDK Code -->
+    <script src='//libtl.com/sdk.js' data-zone='10852616' data-sdk='show_10852616'></script>
+
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #3b82f6;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08);
+            --shadow-lg: 0 10px 25px rgba(0,0,0,0.1);
+            --border-radius: 16px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Hind Siliguri', sans-serif; -webkit-tap-highlight-color: transparent; }
+
+        body { background-color: #e2e8f0; color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; }
+
+        /* Auth Container (Login/Register) */
+        #auth-container {
+            width: 100%; max-width: 480px; background-color: var(--bg-color);
+            display: flex; flex-direction: column; justify-content: center; padding: 20px;
+            position: absolute; min-height: 100vh; z-index: 200;
+        }
+
+        .auth-card {
+            background: var(--card-bg); padding: 30px 20px; border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg); text-align: center;
+        }
+
+        .auth-card svg { margin-bottom: 15px; }
+        .auth-card h2 { margin-bottom: 25px; color: var(--primary); }
+
+        .auth-toggle { font-size: 14px; color: var(--text-muted); margin-top: 20px; cursor: pointer; }
+        .auth-toggle span { color: var(--primary); font-weight: 600; text-decoration: underline; }
+
+        /* Main App Container */
+        #app-container {
+            width: 100%; max-width: 480px; background-color: var(--bg-color);
+            min-height: 100vh; position: relative; box-shadow: var(--shadow-lg);
+            overflow-x: hidden; display: none; flex-direction: column;
+        }
+
+        header {
+            background: var(--card-bg); padding: 15px 20px; display: flex;
+            justify-content: space-between; align-items: center; box-shadow: var(--shadow-sm);
+            position: sticky; top: 0; z-index: 50; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px;
+        }
+
+        .logo-area { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: var(--primary); }
+        .notification-icon { font-size: 20px; color: var(--text-muted); position: relative; }
+        .notification-icon .badge { position: absolute; top: -4px; right: -4px; background: var(--danger); width: 10px; height: 10px; border-radius: 50%; }
+
+        main { flex: 1; padding: 20px; padding-bottom: 90px; overflow-y: auto; }
+        .page { display: none; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: var(--card-bg); border-radius: var(--border-radius); padding: 20px; box-shadow: var(--shadow-md); margin-bottom: 20px; }
+        .gradient-card { background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white; box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3); }
+        .gradient-card h3 { font-weight: 500; font-size: 16px; opacity: 0.9; }
+        .gradient-card h1 { font-size: 36px; font-weight: 700; margin: 5px 0; }
+
+        .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .stat-card { background: var(--card-bg); padding: 15px; border-radius: 12px; box-shadow: var(--shadow-sm); text-align: center; border: 1px solid rgba(0,0,0,0.03); cursor: pointer; }
+        .stat-card i { font-size: 24px; color: var(--secondary); margin-bottom: 8px; }
+        .stat-card p { font-size: 14px; color: var(--text-muted); }
+        .stat-card h4 { font-size: 18px; color: var(--text-main); }
+
+        .btn { display: block; width: 100%; padding: 14px; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; color: white; background: linear-gradient(135deg, var(--primary), var(--secondary)); cursor: pointer; transition: all 0.2s ease; text-align: center; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.2); }
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+        .btn-danger { background: var(--danger); box-shadow: 0 4px 10px rgba(239, 68, 68, 0.2); }
+
+        .list-item { display: flex; align-items: center; justify-content: space-between; padding: 15px; background: var(--card-bg); border-radius: 12px; margin-bottom: 12px; box-shadow: var(--shadow-sm); }
+        .list-info { display: flex; align-items: center; gap: 15px; }
+        .list-icon { width: 45px; height: 45px; border-radius: 50%; background: #e0e7ff; color: var(--primary); display: flex; justify-content: center; align-items: center; font-size: 20px; }
+        .btn-sm { padding: 8px 16px; font-size: 14px; border-radius: 8px; width: auto; }
+
+        .rank-1 .list-icon { background: #fef3c7; color: #f59e0b; }
+        .rank-2 .list-icon { background: #f1f5f9; color: #94a3b8; }
+        .rank-3 .list-icon { background: #ffedd5; color: #ea580c; }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-main); }
+        .form-control { width: 100%; padding: 14px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 16px; background: #f8fafc; outline: none; transition: border 0.3s; }
+        .form-control:focus { border-color: var(--primary); background: white; }
+
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; max-width: 480px; background: var(--card-bg); display: flex; justify-content: space-between; padding: 12px 15px; box-shadow: 0 -4px 20px rgba(0,0,0,0.05); border-top-left-radius: 20px; border-top-right-radius: 20px; z-index: 100; }
+        .nav-item { display: flex; flex-direction: column; align-items: center; gap: 5px; color: var(--text-muted); cursor: pointer; transition: all 0.3s ease; flex: 1; }
+        .nav-item i { font-size: 20px; transition: transform 0.3s; }
+        .nav-item span { font-size: 11px; font-weight: 600; }
+        .nav-item.active { color: var(--primary); }
+        .nav-item.active i { transform: translateY(-4px) scale(1.1); }
+
+        #toast-container { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); z-index: 9999; display: flex; flex-direction: column; gap: 10px; width: 90%; max-width: 400px; }
+        .toast { background: var(--text-main); color: white; padding: 12px 20px; border-radius: 10px; display: flex; align-items: center; gap: 10px; box-shadow: var(--shadow-lg); animation: slideDown 0.3s ease forwards; }
+        .toast.error { background: var(--danger); }
+        .toast.success { background: var(--success); }
+        .toast.warning { background: var(--warning); color: #000; }
+
+        @keyframes slideDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-color); z-index: 10000; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 15px; transition: opacity 0.5s ease; }
+        .spinner { font-size: 40px; color: var(--primary); animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        
+        .referral-box { display: flex; background: #f8fafc; border: 1px dashed var(--primary); border-radius: 10px; padding: 10px; align-items: center; }
+        .referral-box input { flex: 1; border: none; background: transparent; font-size: 15px; outline: none; color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Screen -->
+    <div id="loader">
+        <i class="fa-solid fa-circle-notch spinner"></i>
+        <h2 style="color: var(--primary);">কলা আর্নিং বট</h2>
+    </div>
+
+    <!-- Toast Notifications Area -->
+    <div id="toast-container"></div>
+
+    <!-- Auth Container (Registration & Login) -->
+    <div id="auth-container">
+        <!-- Registration Form -->
+        <div class="auth-card" id="register-box">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c3.5-2 8-2 10 2a9.5 9.5 0 0 1 8 5 6.5 6.5 0 0 0-3.5-12 5.5 5.5 0 0 0-8 2 7 7 0 0 0-5.5 1A5 5 0 0 0 4 13z" fill="#FBBF24"></path>
+            </svg>
+            <h2>নতুন একাউন্ট খুলুন</h2>
+            <div class="form-group">
+                <input type="text" id="reg-name" class="form-control" placeholder="আপনার পুরো নাম">
+            </div>
+            <div class="form-group">
+                <input type="email" id="reg-email" class="form-control" placeholder="ইমেইল এড্রেস">
+            </div>
+            <div class="form-group">
+                <input type="password" id="reg-pass" class="form-control" placeholder="নতুন পাসওয়ার্ড দিন">
+            </div>
+            <button class="btn" onclick="registerUser()">রেজিস্ট্রেশন করুন</button>
+            <p class="auth-toggle" onclick="toggleAuth('login')">আগে থেকে একাউন্ট আছে? <span>লগইন করুন</span></p>
+        </div>
+
+        <!-- Login Form -->
+        <div class="auth-card" id="login-box" style="display: none;">
+            <svg width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 13c3.5-2 8-2 10 2a9.5 9.5 0 0 1 8 5 6.5 6.5 0 0 0-3.5-12 5.5 5.5 0 0 0-8 2 7 7 0 0 0-5.5 1A5 5 0 0 0 4 13z" fill="#FBBF24"></path>
+            </svg>
+            <h2>লগইন করুন</h2>
+            <div class="form-group">
+                <input type="email" id="login-email" class="form-control" placeholder="ইমেইল এড্রেস">
+            </div>
+            <div class="form-group">
+                <input type="password" id="login-pass" class="form-control" placeholder="পাসওয়ার্ড দিন">
+            </div>
+            <button class="btn" onclick="loginUser()">লগইন</button>
+            <p class="auth-toggle" onclick="toggleAuth('register')">একাউন্ট নেই? <span>নতুন একাউন্ট খুলুন</span></p>
+        </div>
+    </div>
+
+    <!-- Main App Container -->
+    <div id="app-container">
+        <header>
+            <div class="logo-area">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M4 13c3.5-2 8-2 10 2a9.5 9.5 0 0 1 8 5 6.5 6.5 0 0 0-3.5-12 5.5 5.5 0 0 0-8 2 7 7 0 0 0-5.5 1A5 5 0 0 0 4 13z" fill="#FBBF24"></path>
+                </svg>
+                <span>কলা আর্নিং বট</span>
+            </div>
+            <div class="notification-icon" onclick="showToast('কোনো নতুন নোটিফিকেশন নেই', 'success')">
+                <i class="fa-solid fa-bell"></i>
+                <div class="badge"></div>
+            </div>
+        </header>
+
+        <main>
+            <!-- 1. Home Page -->
+            <section id="home" class="page active">
+                <div class="card gradient-card">
+                    <h3>বর্তমান ব্যালেন্স</h3>
+                    <h1 id="home-balance">৳ ০.০০</h1>
+                    <p><i class="fa-solid fa-circle-check"></i> ভেরিফাইড একাউন্ট</p>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <i class="fa-solid fa-calendar-day"></i>
+                        <p>আজকের আয়</p>
+                        <h4 id="home-today">৳ ০.০০</h4>
+                    </div>
+                    <div class="stat-card">
+                        <i class="fa-solid fa-wallet"></i>
+                        <p>মোট আয়</p>
+                        <h4 id="home-total">৳ ০.০০</h4>
+                    </div>
+                </div>
+
+                <h3 style="margin-bottom: 15px; font-size: 18px;">কুইক এক্সেস</h3>
+                <div class="stats-grid" style="gap: 10px;">
+                    <div class="stat-card" style="padding: 10px;" onclick="switchPage('earn')">
+                        <i class="fa-solid fa-play-circle" style="color: var(--primary);"></i>
+                        <p>কাজ করুন</p>
+                    </div>
+                    <div class="stat-card" style="padding: 10px;" onclick="switchPage('wallet')">
+                        <i class="fa-solid fa-money-bill-transfer" style="color: var(--success);"></i>
+                        <p>উত্তোলন</p>
+                    </div>
+                    <div class="stat-card" style="padding: 10px;" onclick="showToast('টেলিগ্রাম চ্যানেল শিঘ্রই আসছে')">
+                        <i class="fa-brands fa-telegram" style="color: #0ea5e9;"></i>
+                        <p>সাপোর্ট</p>
+                    </div>
+                    <div class="stat-card" style="padding: 10px;" onclick="switchPage('task')">
+                        <i class="fa-solid fa-list-check" style="color: #8b5cf6;"></i>
+                        <p>টাস্ক</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Earn Page -->
+            <section id="earn" class="page">
+                <div class="card" style="text-align: center; padding: 40px 20px;">
+                    <i class="fa-solid fa-bullhorn" style="font-size: 50px; color: var(--primary); margin-bottom: 20px;"></i>
+                    <h2 style="margin-bottom: 10px;">বিজ্ঞাপন দেখে আয় করুন</h2>
+                    <p style="color: var(--text-muted); margin-bottom: 30px;">প্রতিটি বিজ্ঞাপন দেখার জন্য আপনি ২ টাকা করে পাবেন।</p>
+                    
+                    <button id="watchAdBtn" class="btn" onclick="startAd()">
+                        <i class="fa-solid fa-play"></i> বিজ্ঞাপন দেখুন
+                    </button>
+                    
+                    <div id="adTimer" style="display: none; margin-top: 20px; font-size: 24px; font-weight: bold; color: var(--primary);">
+                        ১০
+                    </div>
+                </div>
+            </section>
+
+            <!-- 3. Task Page -->
+            <section id="task" class="page">
+                <h3 style="margin-bottom: 15px;">আজকের টাস্কসমূহ</h3>
+                <div class="list-item">
+                    <div class="list-info">
+                        <div class="list-icon"><i class="fa-brands fa-facebook-f"></i></div>
+                        <div>
+                            <h4 style="font-size: 16px;">ফেসবুক পেজ ফলো</h4>
+                            <p style="font-size: 12px; color: var(--text-muted);">রিওয়ার্ড: ৳ ৫.০০</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm task-btn" data-id="task1" onclick="completeTask(this, 5, 'task1')">সম্পন্ন করুন</button>
+                </div>
+                <div class="list-item">
+                    <div class="list-info">
+                        <div class="list-icon" style="background: #fee2e2; color: #ef4444;"><i class="fa-brands fa-youtube"></i></div>
+                        <div>
+                            <h4 style="font-size: 16px;">ইউটিউব ভিডিও দেখা</h4>
+                            <p style="font-size: 12px; color: var(--text-muted);">রিওয়ার্ড: ৳ ৩.০০</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-sm task-btn" data-id="task2" onclick="completeTask(this, 3, 'task2')">সম্পন্ন করুন</button>
+                </div>
+            </section>
+
+            <!-- 4. Leaderboard Page (Dynamic) -->
+            <section id="leaderboard" class="page">
+                <div class="card gradient-card" style="text-align: center; margin-bottom: 25px;">
+                    <h2><i class="fa-solid fa-trophy"></i> টপ ইউজার</h2>
+                    <p style="font-size: 14px;">সবচেয়ে বেশি আয়কারী ইউজারদের তালিকা</p>
+                </div>
+                <div id="leaderboard-list">
+                    <!-- Dynamic List Injected by JS -->
+                </div>
+            </section>
+
+            <!-- 5. Wallet Page -->
+            <section id="wallet" class="page">
+                <div class="card gradient-card" style="text-align: center;">
+                    <p>উত্তোলনযোগ্য ব্যালেন্স</p>
+                    <h1 id="wallet-balance">৳ ০.০০</h1>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-building-columns"></i> টাকা উত্তোলন করুন</h3>
+                    <div class="form-group">
+                        <label>পেমেন্ট মেথড</label>
+                        <select id="withdrawMethod" class="form-control">
+                            <option value="bkash">বিকাশ</option>
+                            <option value="nagad">নগদ</option>
+                            <option value="rocket">রকেট</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>অ্যামাউন্ট (টাকা)</label>
+                        <input type="number" id="withdrawAmount" class="form-control" placeholder="যেমন: ১০০" min="50">
+                    </div>
+                    <div class="form-group">
+                        <label>একাউন্ট নম্বর</label>
+                        <input type="text" id="withdrawAccount" class="form-control" placeholder="আপনার নম্বর দিন">
+                    </div>
+                    <button class="btn" onclick="submitWithdraw()">উত্তোলন রিকোয়েস্ট দিন</button>
+                    <p style="text-align: center; font-size: 12px; color: var(--danger); margin-top: 10px;">* সর্বনিম্ন উত্তোলন ৫০ টাকা</p>
+                </div>
+            </section>
+
+            <!-- 6. Profile Page (Dynamic) -->
+            <section id="profile" class="page">
+                <div class="card" style="text-align: center;">
+                    <i class="fa-solid fa-user-circle" style="font-size: 80px; color: #cbd5e1; margin-bottom: 15px;"></i>
+                    <h2 id="profile-name">লোড হচ্ছে...</h2>
+                    <p style="color: var(--text-muted);">ইমেইল: <span id="profile-email">...</span></p>
+                    <p style="color: var(--text-muted);">ইউজার আইডি: <span id="profile-id">...</span></p>
+                </div>
+                <div class="card">
+                    <h3 style="margin-bottom: 15px;"><i class="fa-solid fa-link"></i> আপনার রেফারেল লিংক</h3>
+                    <div class="referral-box">
+                        <input type="text" id="refLink" value="" readonly>
+                        <button class="btn btn-sm" style="width: auto;" onclick="copyReferral()"><i class="fa-solid fa-copy"></i> কপি</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <button class="btn btn-danger" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> লগআউট করুন</button>
+                </div>
+            </section>
+        </main>
+
+        <nav class="bottom-nav">
+            <div class="nav-item active" data-target="home"><i class="fa-solid fa-house"></i><span>হোম</span></div>
+            <div class="nav-item" data-target="earn"><i class="fa-solid fa-circle-play"></i><span>আয় করুন</span></div>
+            <div class="nav-item" data-target="task"><i class="fa-solid fa-list-check"></i><span>টাস্ক</span></div>
+            <div class="nav-item" data-target="leaderboard"><i class="fa-solid fa-trophy"></i><span>লিডারবোর্ড</span></div>
+            <div class="nav-item" data-target="wallet"><i class="fa-solid fa-wallet"></i><span>ওয়ালেট</span></div>
+            <div class="nav-item" data-target="profile"><i class="fa-solid fa-user"></i><span>প্রোফাইল</span></div>
+        </nav>
+    </div>
+
+    <!-- JavaScript For App Logic -->
+    <script>
+        // Data Configuration
+        let currentUser = JSON.parse(localStorage.getItem('kola_user'));
+        let balance = parseFloat(localStorage.getItem('kola_balance')) || 0;
+        let todayEarn = parseFloat(localStorage.getItem('kola_today_earn')) || 0;
+        let completedTasks = JSON.parse(localStorage.getItem('kola_completed_tasks')) || [];
+        let isAdRunning = false;
+
+        // --- AUTHENTICATION LOGIC ---
+        function toggleAuth(type) {
+            if(type === 'login') {
+                document.getElementById('register-box').style.display = 'none';
+                document.getElementById('login-box').style.display = 'block';
+            } else {
+                document.getElementById('login-box').style.display = 'none';
+                document.getElementById('register-box').style.display = 'block';
+            }
+        }
+
+        function registerUser() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+
+            if(!name || !email || !pass) {
+                showToast('সবগুলো তথ্য পূরণ করুন!', 'error'); return;
+            }
+
+            const userId = Math.floor(1000 + Math.random() * 9000); // 4 digit random ID
+            
+            currentUser = { name, email, pass, userId };
+            localStorage.setItem('kola_user', JSON.stringify(currentUser));
+            
+            // Welcome Bonus 10 Taka
+            balance = 10.00;
+            todayEarn = 10.00;
+            saveData();
+
+            showToast('একাউন্ট তৈরি সফল! ১০ টাকা বোনাস পেয়েছেন।', 'success');
+            setTimeout(() => initApp(), 1000);
+        }
+
+        function loginUser() {
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+            const storedUser = JSON.parse(localStorage.getItem('kola_user'));
+
+            if(!email || !pass) {
+                showToast('ইমেইল ও পাসওয়ার্ড দিন!', 'error'); return;
+            }
+
+            if(storedUser && storedUser.email === email && storedUser.pass === pass) {
+                currentUser = storedUser;
+                showToast('লগইন সফল হয়েছে!', 'success');
+                setTimeout(() => initApp(), 1000);
+            } else {
+                showToast('ইমেইল অথবা পাসওয়ার্ড ভুল!', 'error');
+            }
+        }
+
+        function logout() {
+            // Keep balance, just remove auth session (or remove all if you want strict logout)
+            // localStorage.removeItem('kola_user'); 
+            location.reload();
+            showToast('লগআউট করা হচ্ছে...', 'warning');
+            setTimeout(() => {
+                document.getElementById('app-container').style.display = 'none';
+                document.getElementById('auth-container').style.display = 'flex';
+            }, 1000);
+        }
+
+        // --- APP MAIN LOGIC ---
+        function toBn(num) {
+            const bnDigits = ['০','১','২','৩','৪','৫','৬','৭','৮','৯'];
+            return num.toFixed(2).replace(/\d/g, d => bnDigits[d]);
+        }
+
+        function saveData() {
+            localStorage.setItem('kola_balance', balance);
+            localStorage.setItem('kola_today_earn', todayEarn);
+            localStorage.setItem('kola_completed_tasks', JSON.stringify(completedTasks));
+        }
+
+        function updateUI() {
+            document.getElementById('home-balance').innerText = `৳ ${toBn(balance)}`;
+            document.getElementById('wallet-balance').innerText = `৳ ${toBn(balance)}`;
+            document.getElementById('home-today').innerText = `৳ ${toBn(todayEarn)}`;
+            document.getElementById('home-total').innerText = `৳ ${toBn(balance)}`;
+            
+            if(currentUser) {
+                // Update Profile
+                document.getElementById('profile-name').innerText = currentUser.name;
+                document.getElementById('profile-email').innerText = currentUser.email;
+                document.getElementById('profile-id').innerText = '#' + currentUser.userId;
+                document.getElementById('refLink').value = `https://kola-bot.earn/ref/${currentUser.userId}`;
+                
+                // Update Dynamic Leaderboard
+                renderLeaderboard();
+            }
+        }
+
+        function renderLeaderboard() {
+            // Static Demo Users + Real Current User
+            let usersList = [
+                { name: 'রাকিব হাসান', id: '#১০২৫', balance: 5420 },
+                { name: 'তানভীর আহমেদ', id: '#১১৩০', balance: 3200 },
+                { name: 'সাদিয়া আক্তার', id: '#১২০৫', balance: 2850 },
+                { name: currentUser.name + ' (আপনি)', id: '#' + currentUser.userId, balance: balance }
+            ];
+
+            // Sort by Balance
+            usersList.sort((a, b) => b.balance - a.balance);
+
+            const lbContainer = document.getElementById('leaderboard-list');
+            lbContainer.innerHTML = '';
+
+            usersList.forEach((u, index) => {
+                let rankClass = index === 0 ? 'rank-1' : (index === 1 ? 'rank-2' : (index === 2 ? 'rank-3' : ''));
+                let rankIcon = index < 3 ? '<i class="fa-solid fa-medal"></i>' : (index + 1);
+                let bgStyle = index >= 3 ? 'style="background: #f1f5f9; color: #64748b;"' : '';
+
+                lbContainer.innerHTML += `
+                <div class="list-item ${rankClass}">
+                    <div class="list-info">
+                        <div class="list-icon" ${bgStyle}>${rankIcon}</div>
+                        <div>
+                            <h4 style="font-size: 16px;">${u.name}</h4>
+                            <p style="font-size: 12px; color: var(--text-muted);">ইউজার আইডি: ${u.id}</p>
+                        </div>
+                    </div>
+                    <h4 style="color: var(--text-main);">৳ ${toBn(u.balance)}</h4>
+                </div>`;
+            });
+        }
+
+        // Earn & Task Logic
+        function startAd() {
+            if(isAdRunning) return;
+            try {
+                if (typeof show_10852616 === 'function') { show_10852616(); } 
+                else { showToast('এড নেটওয়ার্ক লোড হয়নি। লাইভ সার্ভার ব্যবহার করুন।', 'warning'); }
+            } catch (e) { console.log(e); }
+
+            isAdRunning = true;
+            const btn = document.getElementById('watchAdBtn');
+            const timerDiv = document.getElementById('adTimer');
+            let timeLeft = 10;
+            
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> অপেক্ষা করুন...';
+            timerDiv.style.display = 'block';
+
+            const interval = setInterval(() => {
+                timerDiv.innerText = toBn(timeLeft).split('.')[0];
+                timeLeft--;
+                if(timeLeft < 0) { clearInterval(interval); completeAd(); }
+            }, 1000);
+        }
+
+        function completeAd() {
+            isAdRunning = false; balance += 2.00; todayEarn += 2.00;
+            saveData(); updateUI();
+            showToast('২ টাকা আপনার ব্যালেন্সে যুক্ত হয়েছে!', 'success');
+            
+            const btn = document.getElementById('watchAdBtn');
+            btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-play"></i> বিজ্ঞাপন দেখুন';
+            document.getElementById('adTimer').style.display = 'none';
+        }
+
+        function completeTask(btn, reward, taskId) {
+            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            setTimeout(() => {
+                balance += reward; todayEarn += reward; completedTasks.push(taskId);
+                saveData(); updateUI();
+                btn.innerHTML = '<i class="fa-solid fa-check"></i> সম্পন্ন';
+                btn.style.background = 'var(--success)'; btn.style.boxShadow = 'none';
+                showToast(`${toBn(reward).split('.')[0]} টাকা যুক্ত হয়েছে!`, 'success');
+            }, 2000);
+        }
+
+        function checkCompletedTasks() {
+            document.querySelectorAll('.task-btn').forEach(btn => {
+                let taskId = btn.getAttribute('data-id');
+                if (completedTasks.includes(taskId)) {
+                    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-check"></i> সম্পন্ন';
+                    btn.style.background = 'var(--success)';
+                }
+            });
+        }
+
+        // Helper Functions
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            let icon = type === 'success' ? '<i class="fa-solid fa-circle-check"></i>' : (type === 'error' ? '<i class="fa-solid fa-circle-exclamation"></i>' : '<i class="fa-solid fa-triangle-exclamation"></i>');
+            toast.innerHTML = `${icon} <span>${msg}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translateY(-20px)'; setTimeout(() => toast.remove(), 300); }, 3000);
+        }
+
+        function switchPage(pageId) {
+            document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.querySelector(`.nav-item[data-target="${pageId}"]`).classList.add('active');
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0,0);
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', () => switchPage(item.getAttribute('data-target')));
+        });
+
+        // Initialize Application
+        function initApp() {
+            document.getElementById('auth-container').style.display = 'none';
+            document.getElementById('app-container').style.display = 'flex';
+            updateUI();
+            checkCompletedTasks();
+        }
+
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                const loader = document.getElementById('loader');
+                loader.style.opacity = '0';
+                setTimeout(() => loader.remove(), 500);
+                
+                // Route to Auth or App based on Session
+                if(currentUser) {
+                    initApp();
+                } else {
+                    document.getElementById('auth-container').style.display = 'flex';
+                }
+            }, 1000);
+        });
+
+    </script>
+
+    <!-- Firebase Configuration -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        const firebaseConfig = {
+            apiKey: "AIzaSyDOq_fDqbeq3t_hEBxO25jsPcCMEMpfGZs",
+            authDomain: "n7777-23084.firebaseapp.com",
+            projectId: "n7777-23084",
+            storageBucket: "n7777-23084.firebasestorage.app",
+            messagingSenderId: "42701115975",
+            appId: "1:42701115975:web:348c8cc8e295ba3bd15762"
+        };
+        const app = initializeApp(firebaseConfig);
+    </script>
+</body>
+</html>
